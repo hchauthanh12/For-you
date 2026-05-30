@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Candy Machine</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, #ffd1e6 0, transparent 28%),
+        radial-gradient(circle at 80% 10%, #ffeaa7 0, transparent 22%),
+        radial-gradient(circle at 80% 80%, #b8f7ff 0, transparent 25%),
+        linear-gradient(135deg, #fff2f8, #ffe0ef);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      overflow-x: hidden;
+      color: #fff;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .machine,
+    .game {
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: 0 30px 80px rgba(255, 79, 154, 0.28);
+    }
+
+    .machine {
+      position: relative;
+      padding: 28px;
+      border-radius: 42px;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,0.35), rgba(255,255,255,0.12)),
+        linear-gradient(180deg, #ff8fc5, #ff3f91);
+      border: 8px solid rgba(255,255,255,0.95);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .machine::before {
+      content: "";
+      position: absolute;
+      inset: -80px;
+      background: radial-gradient(circle, rgba(255,255,255,0.45), transparent 45%);
+      transform: translate(-35%, -35%);
+      pointer-events: none;
+    }
+
+    .machine.shake {
+      animation: shake 0.35s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(1.4deg); }
+      50% { transform: rotate(-1.4deg); }
+      75% { transform: rotate(1deg); }
+    }
+
+    .top {
+      position: relative;
+      z-index: 2;
+    }
+
+    .lamp {
+      width: 95px;
+      height: 22px;
+      margin: 0 auto 16px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 0 18px #fff, 0 0 38px #ffd6e9;
+      animation: pulse 1.6s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.7; }
+      to { opacity: 1; }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 31px;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    .sub {
+      margin: 8px 0 20px;
+      font-size: 14px;
+      opacity: 0.95;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      min-height: 145px;
+      border-radius: 28px;
+      padding: 20px;
+      background:
+        linear-gradient(180deg, #ffffff, #fff3fa);
+      color: #ff2f87;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.55;
+      box-shadow:
+        inset 0 0 22px rgba(255, 79, 154, 0.16),
+        0 12px 0 rgba(255,255,255,0.35);
+      margin-bottom: 18px;
+    }
+
+    .status {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .box {
+      background: rgba(255,255,255,0.24);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 20px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: inset 0 0 14px rgba(255,255,255,0.16);
+    }
+
+    .bar {
+      height: 9px;
+      background: rgba(255,255,255,0.35);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .fill {
+      width: 30%;
+      height: 100%;
+      background: linear-gradient(90deg, #fff, #ffe0ef);
+      border-radius: 999px;
+      transition: 0.3s;
+    }
+
+    .items {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    button {
+      border: none;
+      border-radius: 20px;
+      padding: 15px 10px;
+      background: linear-gradient(180deg, #fff, #ffeaf4);
+      color: #ff2f87;
+      font-weight: 900;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #ffc4df, 0 12px 22px rgba(255,79,154,0.18);
+      transition: 0.18s;
+    }
+
+    button:hover {
+      transform: translateY(-4px) scale(1.02);
+      filter: brightness(1.03);
+    }
+
+    button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #ffc4df;
+    }
+
+    .secret {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(180deg, #fff9fd, #ffddec);
+    }
+
+    .slot {
+      position: relative;
+      z-index: 2;
+      width: 190px;
+      height: 38px;
+      margin: 24px auto 0;
+      background: linear-gradient(180deg, #3a3a3a, #191919);
+      border: 5px solid white;
+      border-radius: 999px;
+      box-shadow: inset 0 5px 8px rgba(0,0,0,0.4);
+    }
+
+    .gift {
+      position: relative;
+      z-index: 2;
+      width: 140px;
+      margin: 13px auto 0;
+      padding: 12px;
+      border-radius: 18px;
+      background: #fff;
+      color: #ff3f91;
+      font-weight: 900;
+      display: none;
+      animation: drop 0.45s ease;
+      box-shadow: 0 12px 24px rgba(255,79,154,0.25);
+    }
+
+    @keyframes drop {
+      from {
+        transform: translateY(-28px) scale(0.75);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .game {
+      border-radius: 36px;
+      padding: 24px;
+      color: #ff2f87;
+      text-align: center;
+    }
+
+    .game h2 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .game p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #ff5fa5;
+      font-weight: 600;
+    }
+
+    .game-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0 14px;
+    }
+
+    .game-info span {
+      background: rgba(255,255,255,0.75);
+      border-radius: 18px;
+      padding: 12px;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(255,79,154,0.13);
+    }
+
+    .game-area {
+      height: 340px;
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.9), transparent 45%),
+        linear-gradient(180deg, #fff6fb, #ffddec);
+      position: relative;
+      overflow: hidden;
+      border: 3px dashed #ff9ac8;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 22px rgba(255,79,154,0.12);
+    }
+
+    .hint {
+      margin-top: 135px;
+      font-weight: 900;
+      color: #ff5fa5;
+    }
+
+    .fall-heart {
+      position: absolute;
+      top: -45px;
+      font-size: 31px;
+      cursor: pointer;
+      user-select: none;
+      animation: floatDown 2.2s linear forwards;
+      filter: drop-shadow(0 8px 8px rgba(255,79,154,0.25));
+    }
+
+    @keyframes floatDown {
+      to { top: 370px; transform: rotate(30deg); }
+    }
+
+    .start {
+      width: 100%;
+      background: linear-gradient(180deg, #ff69ad, #ff2f87);
+      color: white;
+      box-shadow: 0 7px 0 #d9367a, 0 12px 24px rgba(255,79,154,0.25);
+    }
+
+    @media (max-width: 850px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="machine" id="machine">
+      <div class="top">
+        <div class="lamp"></div>
+        <h1>🍬 Máy bán kẹo tình yêu</h1>
+        <div class="sub">Bắt tim để lấy xu, rồi đổi quà từ tớ nhé</div>
+      </div>
+
+      <div class="screen" id="screen">
+        Cậu chơi mini game bên cạnh để kiếm xu trước nha 💗
+      </div>
+
+      <div class="status">
+        <div class="box">🪙 Xu của cậu: <span id="coin">0</span></div>
+
+        <div class="box">
+          💗 Pin yêu: <span id="loveText">30%</span>
+          <div class="bar">
+            <div class="fill" id="loveFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="items">
+        <button onclick="buy('keo')">🍬 Kẹo nhớ</button>
+        <button onclick="buy('nuoc')">🥤 Nước thương</button>
+        <button onclick="buy('snack')">🍪 Snack ôm</button>
+        <button onclick="buy('ve')">🎟️ Vé đi chơi</button>
+      </div>
+
+      <button class="secret" onclick="buy('secret')">🎁 Quà bí mật - 3 xu</button>
+
+      <div class="slot"></div>
+      <div class="gift" id="gift">💌 Tin nhắn</div>
+    </div>
+
+    <div class="game">
+      <h2>💘 Mini game: Bắt tim</h2>
+      <p>Bấm vào tim rơi xuống để nhận xu yêu thương</p>
+
+      <div class="game-info">
+        <span>Điểm: <b id="score">0</b></span>
+        <span>Thời gian: <b id="time">15</b>s</span>
+      </div>
+
+      <div class="game-area" id="gameArea">
+        <div class="hint">Ấn bắt đầu rồi chạm vào những trái tim</div>
+      </div>
+
+      <button class="start" onclick="startGame()">Bắt đầu chơi</button>
+    </div>
+  </div>
+
+  <script>
+    let coins = 0;
+    let love = 30;
+    let score = 0;
+    let time = 15;
+    let gameRunning = false;
+    let timer;
+    let heartInterval;
+
+    const messages = {
+      keo: [
+        "Kẹo nhớ: Tớ nhớ cậu nhiều hơn một chút mỗi ngày 🍬",
+        "Cậu là vị ngọt làm ngày của tớ dễ chịu hơn.",
+        "Tớ không nói nhiều đâu, nhưng tớ nhớ cậu thật."
+      ],
+      nuoc: [
+        "Nước thương: Cậu mệt thì nghỉ chút nhé, tớ vẫn ở đây 🥤",
+        "Tớ mong hôm nay của cậu nhẹ nhàng hơn.",
+        "Có chuyện gì thì kể tớ nghe, đừng giữ một mình."
+      ],
+      snack: [
+        "Snack ôm: Món này đổi được một cái ôm thật lâu 🤍",
+        "Tớ muốn được ngồi cạnh cậu, dù chẳng cần làm gì nhiều.",
+        "Cậu cứ là cậu thôi, tớ vẫn thương."
+      ],
+      ve: [
+        "Vé đi chơi: Vé này chỉ dùng được khi đi cùng tớ 🎟️",
+        "Mình đi ăn gì đó ngon ngon nhé?",
+        "Tớ muốn cùng cậu tạo thêm nhiều kỷ niệm nhỏ xinh."
+      ],
+      secret: [
+        "Quà bí mật: Cậu vừa nhận được 100% sự yêu thương từ tớ 💘",
+        "Tớ thích cậu theo kiểu càng ngày càng rõ ràng.",
+        "Cậu là điều đặc biệt mà tớ muốn giữ thật lâu."
+      ]
+    };
+
+    function buy(type) {
+      const price = type === "secret" ? 3 : 1;
+
+      if (coins < price) {
+        screenText("Không đủ xu rồi. Cậu bắt thêm tim giúp tớ nha 🥺");
+        return;
+      }
+
+      coins -= price;
+      updateCoins();
+
+      const list = messages[type];
+      screenText(list[Math.floor(Math.random() * list.length)]);
+
+      addLove(type === "secret" ? 20 : 10);
+      showGift(type === "secret" ? "🎁 Quà bí mật" : "💌 Tin nhắn");
+      shakeMachine();
+    }
+
+    function startGame() {
+      if (gameRunning) return;
+
+      const area = document.getElementById("gameArea");
+      area.innerHTML = "";
+
+      score = 0;
+      time = 15;
+      gameRunning = true;
+
+      document.getElementById("score").innerText = score;
+      document.getElementById("time").innerText = time;
+
+      timer = setInterval(() => {
+        time--;
+        document.getElementById("time").innerText = time;
+
+        if (time <= 0) endGame();
+      }, 1000);
+
+      heartInterval = setInterval(createHeart, 520);
+    }
+
+    function createHeart() {
+      const area = document.getElementById("gameArea");
+      const heart = document.createElement("div");
+
+      heart.className = "fall-heart";
+      heart.innerHTML = ["💗", "💖", "💕", "💘", "🤍"][Math.floor(Math.random() * 5)];
+      heart.style.left = Math.random() * 85 + "%";
+
+      heart.onclick = () => {
+        score++;
+        coins++;
+        updateCoins();
+        document.getElementById("score").innerText = score;
+        heart.remove();
+      };
+
+      area.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 2300);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(timer);
+      clearInterval(heartInterval);
+
+      screenText(`Cậu bắt được ${score} tim, tớ đổi thành ${score} xu cho cậu rồi đó 💗`);
+    }
+
+    function updateCoins() {
+      document.getElementById("coin").innerText = coins;
+    }
+
+    function addLove(amount) {
+      love += amount;
+      if (love > 100) love = 100;
+
+      document.getElementById("loveText").innerText = love + "%";
+      document.getElementById("loveFill").style.width = love + "%";
+
+      if (love === 100) {
+        setTimeout(() => {
+          screenText("Pin yêu đầy rồi. Tớ thương cậu đầy máy luôn 💗");
+        }, 800);
+      }
+    }
+
+    function screenText(text) {
+      document.getElementById("screen").innerHTML = text;
+    }
+
+    function showGift(text) {
+      const gift = document.getElementById("gift");
+      gift.innerHTML = text;
+      gift.style.display = "block";
+
+      setTimeout(() => {
+        gift.style.display = "none";
+      }, 1600);
+    }
+
+    function shakeMachine() {
+      const machine = document.getElementById("machine");
+      machine.classList.add("shake");
+
+      setTimeout(() => {
+        machine.classList.remove("shake");
+      }, 400);
+    }
+  </script>
+</body>
+</html>
